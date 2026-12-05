@@ -9,11 +9,12 @@
 	</info>
 
 	<element name="Spellfire Sorcery" type="Archetype" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_ARCHETYPE_SORCERER_SPELLFIRE_SORCERY">
-		<supports>Sorcerous Origin</supports>
+		<supports>Sorcerer Subclass</supports>
 		<description>
 			<p class="flavor">Wield Raw Magic</p>
 			<p>Your innate power stems from the source of magic itself: the Weave. This connection manifests as a rare ability known as spellfire, and you surge with radiant bursts of this raw magic. Your talent with spellfire allows you to heal allies, sear enemies, and absorb powerful spells.</p>
-			<p class="indent">Wielders of spellfire tend to have a penchant for wandering. Many travel between cosmopolitan settlements, such as those along the Sword Coast, and wield their magic in service of the common good. Others realize their own strange powers by roaming equally strange lands, from the magic-blasted wastes of the desert of Anauroch to the god-touched wilds of the Old Empires. Wherever they go in the Realms, spellfire Sorcerers are courted by factions with interests in the arcane arts, such as the Harpers, Cult of the Dragon, and Red Wizards.</p>
+			<p class="indent">Wielders of spellfire tend to have a penchant for wandering. Many travel between cosmopolitan settlements, such as those along the Sword Coast, and wield their magic in service of the common good. Others realize their own strange powers by roaming equally strange lands, from the magic-blasted wastes of the desert of Anauroch to the god-touched wilds of the Old Empires.</p>
+			<p class="indent">Wherever they go in the Realms, spellfire Sorcerers are courted by factions with interests in the arcane arts, such as the Harpers, Cult of the Dragon, and Red Wizards.</p>
 			<div element="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST"/>
 			<div element="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_SPELLS"/>
 			<div element="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_ABSORB_SPELLS"/>
@@ -37,12 +38,13 @@
 			<p class="indent"><b><i>Bolstering Flames.</i></b> You or one creature you can see within 30 feet of yourself gains Temporary Hit Points equal to 1d4 plus your Charisma modifier.</p>
 			<p class="indent"><b><i>Radiant Fire.</i></b> One creature you can see within 30 feet of yourself takes 1d4 Fire or Radiant damage (your choice).</p>
 		</description>
-		<sheet alt="Spellfire Burst" usage="Sorcery Point, 1/Turn">
+		<sheet alt="Spellfire Burst" usage="1/Turn">
 			<description>When you spend at least 1 Sorcery Point as part of a Magic action or a Bonus Action on your turn, you can unleash one of the following magical effects of your choice.</description>
 		</sheet>
 		<rules>
 			<select type="Archetype Feature" name="Bolstering Flames" supports="Spellfire Bolstering Flames" default="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_BOLSTERING_FLAMES" />
-			<select type="Archetype Feature" name="Radiant Fire" supports="Spellfire Radiant Fire" default="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_RADIANT_FIRE" />
+			<select type="Archetype Feature" name="Radiant Fire" supports="Spellfire Radiant Fire" default="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_RADIANT_FIRE" requirements="!ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_HONED_SPELLFIRE" />
+			<select type="Archetype Feature" name="Radiant Fire" supports="Spellfire Radiant Fire" default="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_RADIANT_FIRE_HONED_SPELLFIRE" requirements="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_HONED_SPELLFIRE" />
 		</rules>
 	</element>
 	<element name="Bolstering Flames" type="Archetype Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_BOLSTERING_FLAMES">
@@ -67,7 +69,16 @@
 		</description>
 		<sheet>
 			<description>One creature you can see within 30 feet of yourself takes 1d4 Fire or Radiant damage (your choice).</description>
-			<description level="14">One creature you can see within 30 feet of yourself takes 1d8 Fire or Radiant damage (your choice).</description>
+		</sheet>
+	</element>
+	<element name="Radiant Fire" type="Archetype Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_RADIANT_FIRE_HONED_SPELLFIRE">
+		<compendium display="false" />
+		<supports>Spellfire Radiant Fire</supports>
+		<description>
+			<p>One creature you can see within 30 feet of yourself takes 1d4 Fire or Radiant damage (your choice).</p>
+		</description>
+		<sheet>
+			<description>One creature you can see within 30 feet of yourself takes 1d8 Fire or Radiant damage (your choice).</description>
 		</sheet>
 	</element>
 
@@ -78,7 +89,7 @@
 			<h5>SPELLFIRE SPELLS</h5>
 			<table>
 				<thead>
-					<tr><td class="col-15" style="text-align:center">Sorcerer Level</td><td>Prepared Spells</td></tr>
+					<tr><td class="col-15" style="text-align:center">Sorcerer Level</td><td>Spells</td></tr>
 				</thead>
 				<tr><td style="text-align:center">3</td><td><em>Cure Wounds, Guiding Bolt, Lesser Restoration, Scorching Ray</em></td></tr>
 				<tr><td style="text-align:center">5</td><td><em>Aura of Vitality, Dispel Magic</em></td></tr>
@@ -105,7 +116,7 @@
 		<requirements>!ID_INTERNAL_FRHOF_FEATURE_REPLACEMENT_SORCERER_SPELLFIRE_ABSORB_SPELLS</requirements>
 		<description>
 			<p>You always have the <i>Counterspell</i> spell prepared.</p>
-			<p class="indent">Additionally, whenever a target fails the saving throw against a Counterspell you cast, you regain 1d4 Sorcery Points.</p>
+			<p class="indent">Additionally, whenever a target fails the saving throw against a <i>Counterspell</i> you cast, you regain 1d4 Sorcery Points.</p>
 		</description>
 		<sheet alt="Absorb Spells">
 			<description>Whenever a target fails the saving throw against a Counterspell you cast, you regain 1d4 Sorcery Points.</description>
@@ -131,7 +142,7 @@
 			<p class="indent"><b><i>Flight.</i></b> You gain a Fly Speed of 60 feet and can hover.</p>
 			<p class="indent"><b><i>Spell Avoidance.</i></b> When you’re subjected to a spell or magical effect that allows you to make a saving throw to take only half damage, you instead take no damage if you succeed on the save and only half damage if you fail. You can’t use this benefit if you have the Incapacitated condition.</p>
 		</description>
-		<sheet alt="Crown of Spellfire" usage="Innate Sorcery - 1/Long Rest">
+		<sheet alt="Crown of Spellfire" usage="1/Long Rest">
 			<description>When you use Innate Sorcery, you can alter it and gain the following benefits while this use of Innate Sorcery is active. You can spend 5 Sorcery Points (no action required) to restore your use of this feature.</description>
 		</sheet>
 		<rules>

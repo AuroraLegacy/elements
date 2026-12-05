@@ -9,7 +9,7 @@
 	</info>
 
 	<element name="Oath of the Noble Genies" type="Archetype" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_ARCHETYPE_PALADIN_OATH_OF_THE NOBLE_GENIES">
-		<supports>Sacred Oath</supports>
+		<supports>Paladin Subclass</supports>
 		<description>
 			<p class="flavor">Brandish the Elemental Splendor of Genies</p>
 			<p>Paladins sworn to the Oath of the Noble Genies revere the forces of the Elemental Planes. Through taking this oath, Paladins draw power from the four different types of genies—dao, masters of earth; djinn, masters of air; efreet, masters of fire; and marids, masters of water. In Faerûn, many Paladins who swear this oath hail from Calimshan, a land teeming with genies.</p> 
@@ -135,9 +135,9 @@
 			<description>While you aren't wearing armor, your base Armor Class equals {{ac:genies splendor}}. You can use a Shield and still gain this benefit.</description>
 		</sheet>
 		<rules>
-			<stat name="ac:genies splendor" value="10" />
-			<stat name="ac:genies splendor" value="dexterity:modifier" />
-			<stat name="ac:genies splendor" value="charisma:modifier" />
+			<stat name="ac:genies splendor" value="10" bonus="base" />
+			<stat name="ac:genies splendor" value="dexterity:modifier" bonus="primary ability" />
+			<stat name="ac:genies splendor" value="charisma:modifier" bonus="secondary ability" />
 			<stat name="ac:calculation" value="ac:genies splendor" bonus="calculation" equipped="[armor:none]" alt="Genie's Splendor (Paladin)" />
 			<select type="Proficiency" name="Skill Proficiency (Genie's Splendor)" supports="ID_PROFICIENCY_SKILL_ACROBATICS|ID_PROFICIENCY_SKILL_INTIMIDATION|ID_PROFICIENCY_SKILL_PERFORMANCE|ID_PROFICIENCY_SKILL_PERSUASION" />
 		</rules>
@@ -161,7 +161,7 @@
 			<p class="indent">You can use this feature a number of times equal to your Charisma modifier (minimum of once), and you regain all expended uses when you finish a Long Rest.</p>
 		</description>
 		<sheet alt="Elemental Rebuke" action="Reaction" usage="{{elemental rebuke:uses}}/Long Rest">
-			<description>When you are hit by an attack roll, you can halve the attack's damage against yourself (round down) and force the attacker to make a DC{{paladin:spellcasting:dc}} Dexterity saving throw. On a failed save, the attacker takes 2d10+{{charisma:modifier}} damage of one of the following types (your choice): Acid, Cold, Fire, Lightning, or Thunder. On a successful save, the attacker takes half as much damage.</description>
+			<description>When you are hit by an attack roll, you can halve the attack's damage against yourself and force the attacker to make a DC{{paladin:spellcasting:dc}} Dexterity saving throw. On a failed save, the attacker takes 2d10+{{charisma:modifier}} damage of one of the following types (your choice): Acid, Cold, Fire, Lightning, or Thunder. On a successful save, the attacker takes half as much damage.</description>
 		</sheet>
 		<rules>
 			<stat name="elemental rebuke:uses" value="1" bonus="base" />

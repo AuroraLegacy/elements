@@ -25,7 +25,7 @@
 		<sheet display="false" />
 		<rules>
 			<select type="Feat Feature" name="Ability Score Increase (Cold Caster)" supports="Cold Caster" />
-			<select type="Spell" name="Cantrip (Cold Caster)" supports="0,Wizard" default="ID_WOTC_PHB24_SPELL_RAY_OF_FROST" alt="Cold Caster" />
+			<select type="Spell" name="Cantrip (Cold Caster)" supports="0,Wizard" default="ID_WOTC_PHB24_SPELL_RAY_OF_FROST" />
 		</rules>
 	</element>
 	<element name="Intelligence" type="Feat Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_FEATURE_COLD_CASTER_INTELLIGENCE">
@@ -69,7 +69,7 @@
 	</element>
 
 	<element name="Dragonscarred" type="Feat" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_DRAGONSCARRED">
-		<requirements>([character:4],ID_WOTC_FRHOF_FEAT_CULT_OF_THE_DRAGON_INITIATE)||ID_WOTC_FRHOF_GRANTS_FEAT_UNLOCKER</requirements>
+		<requirements>([character:4]||ID_WOTC_FRHOF_GRANTS_FEAT_UNLOCKER),ID_WOTC_FRHOF_FEAT_CULT_OF_THE_DRAGON_INITIATE</requirements>
 		<supports>General</supports>
 		<prerequisite>Level 4+, Cult of the Dragon Initiate Feat</prerequisite>
 		<description>
@@ -78,16 +78,68 @@
 			<p class="indent"><b><i>Ability Score Increase.</i></b> Increase your Constitution or Charisma score by 1, to a maximum of 20.</p>
 			<p class="indent"><b><i>Damage Resistance.</i></b> When you gain this feat, choose Acid, Cold, Fire, Lightning, or Poison. You have Resistance to the chosen damage type.</p>
 			<p class="indent"><b><i>Fearsome Power.</i></b> When you deal damage to a creature as part of the Attack or Magic action on your turn, you can use the Dragon’s Terror benefit of the Cult of the Dragon Initiate feat as a Bonus Action this turn.</p>
-			<div class="reference">
-				<div element="ID_WOTC_FRHOF_FEAT_FEATURE_CULT_OF_THE_DRAGON_INITIATE_DRAGONS_TERROR" />
-			</div>
 		</description>
 		<sheet>
 			<description>When you deal damage to a creature as part of the Attack or Magic action on your turn, you can use Dragon’s Terror as a Bonus Action this turn.</description>
 		</sheet>
 		<rules>
 			<select type="Ability Score Improvement" name="Ability Score Increase (Dragonscarred)" supports="ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_FEAT_CONSTITUTION|ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_FEAT_CHARISMA" />
-			<select type="Condition" name="Damage Resistance (Dragonscarred)" supports="ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_ACID|ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_COLD|ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_FIRE|ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_LIGHTNING|ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_POISON" />
+			<select type="Feat Feature" name="Damage Resistance (Dragonscarred)" supports="Dragonscarred Damage Resistance" />
+		</rules>
+	</element>
+	<element name="Acid" type="Feat Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_DRAGONSCARRED_ACID">
+		<compendium display="false" />
+		<supports>Dragonscarred Damage Resistance</supports>
+		<description>
+			<p>You have Resistance to the Acid damage.</p>
+		</description>
+		<sheet display="false" />
+		<rules>
+			<grant type="Condition" id="ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_ACID" />
+		</rules>
+	</element>
+	<element name="Cold" type="Feat Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_DRAGONSCARRED_COLD">
+		<compendium display="false" />
+		<supports>Dragonscarred Damage Resistance</supports>
+		<description>
+			<p>You have Resistance to the Cold damage.</p>
+		</description>
+		<sheet display="false" />
+		<rules>
+			<grant type="Condition" id="ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_COLD" />
+		</rules>
+	</element>
+	<element name="Fire" type="Feat Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_DRAGONSCARRED_FIRE">
+		<compendium display="false" />
+		<supports>Dragonscarred Damage Resistance</supports>
+		<description>
+			<p>You have Resistance to the Fire damage.</p>
+		</description>
+		<sheet display="false" />
+		<rules>
+			<grant type="Condition" id="ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_FIRE" />
+		</rules>
+	</element>
+	<element name="Lightning" type="Feat Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_DRAGONSCARRED_LIGHTNING">
+		<compendium display="false" />
+		<supports>Dragonscarred Damage Resistance</supports>
+		<description>
+			<p>You have Resistance to the Lightning damage.</p>
+		</description>
+		<sheet display="false" />
+		<rules>
+			<grant type="Condition" id="ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_LIGHTNING" />
+		</rules>
+	</element>
+	<element name="Poison" type="Feat Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_DRAGONSCARRED_POISON">
+		<compendium display="false" />
+		<supports>Dragonscarred Damage Resistance</supports>
+		<description>
+			<p>You have Resistance to the Poison damage.</p>
+		</description>
+		<sheet display="false" />
+		<rules>
+			<grant type="Condition" id="ID_INTERNAL_CONDITION_DAMAGE_RESISTANCE_POISON" />
 		</rules>
 	</element>
 
@@ -110,7 +162,7 @@
 		</sheet>
 		<rules>
 			<select type="Feat Feature" name="Ability Score Increase (Enclave Magic)" supports="Enclave Magic" />
-			<grant type="Spell" id="ID_WOTC_PHB24_SPELL_BEAST_SENSE" alt="Enclave Magic"/>
+			<grant type="Spell" id="ID_WOTC_PHB24_SPELL_BEAST_SENSE" />
 		</rules>
 	</element>
 	<element name="Intelligence" type="Feat Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_FEATURE_ENCLAVE_MAGIC_INTELLIGENCE">
@@ -170,6 +222,8 @@
 		</sheet>
 		<rules>
 			<select type="Feat Feature" name="Ability Score Increase (Fairy Trickster)" supports="Fairy Trickster" />
+			<stat name="flustering strike:dc" value="8" bonus="base" />
+			<stat name="flustering strike:dc" value="proficiency" bonus="proficiency" />
 		</rules>
 	</element>
 	<element name="Dexterity" type="Feat Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_FEATURE_FAIRY_TRICKSTER_DEXTERITY">
@@ -183,9 +237,7 @@
 		</sheet>
 		<rules>
 			<stat name="dexterity" value="1" alt="Fairy Trickster" />
-			<stat name="flustering strike:dc" value="8" />
-			<stat name="flustering strike:dc" value="proficiency" />
-			<stat name="flustering strike:dc" value="dexterity" />
+			<stat name="flustering strike:dc" value="dexterity:modifier" bonus="ability" />
 		</rules>
 	</element>
 	<element name="Charisma" type="Feat Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_FEATURE_FAIRY_TRICKSTER_CHARISMA">
@@ -199,9 +251,7 @@
 		</sheet>
 		<rules>
 			<stat name="charisma" value="1" alt="Fairy Trickster" />
-			<stat name="flustering strike:dc" value="8" />
-			<stat name="flustering strike:dc" value="proficiency" />
-			<stat name="flustering strike:dc" value="charisma" />
+			<stat name="flustering strike:dc" value="charisma:modifier" bonus="ability" />
 		</rules>
 	</element>
 
@@ -328,7 +378,7 @@
 				<tr><td>8-10</td><td class="left">Gravity is reversed in a 15-foot-radius, 60-foot-tall Cylinder centered on you for 1 minute, per the <i>Reverse Gravity</i> spell.</td></tr>
 				<tr><td>11-13</td><td class="left">You and the triggering spell’s caster each make a Constitution saving throw. On a failed save, the creature has the Stunned condition until the end of its next turn.</td></tr>
 				<tr><td>14-17</td><td class="left">You gain a +2 bonus to AC for 1 minute, potentially turning the triggering spell into a miss if it was a spell attack.</td></tr>
-				<tr><td>18-19</td><td class="left">Any flammable, nonmagical object within 10 feet of the triggering spell’s caster that isn’t being worn or carried by another creature bursts into flame, takes 1d4 Fire damage, and is <i>Burning</i>.</td></tr>
+				<tr><td>18-19</td><td class="left">Any flammable, nonmagical object within 10 feet of the triggering spell’s caster that isn’t being worn or carried by another creature bursts into flame, takes 1d4 Fire damage, and is burning.</td></tr>
 				<tr><td>20</td><td class="left">The triggering spell dissipates with no effect, and the action, Bonus Action, or Reaction used to cast it is wasted. If that spell was cast with a spell slot, the slot isn’t expended.</td></tr>
 			</table>
 		</description>
@@ -337,6 +387,8 @@
 		</sheet>
 		<rules>
 			<select type="Feat Feature" name="Ability Score Increase (Mythal Touched)" supports="Mythal Touched" />
+			<stat name="mythal touched:dc" value="8" bonus="base" />
+			<stat name="mythal touched:dc" value="proficiency" bonus="proficiency" />
 		</rules>
 	</element>
 	<element name="Intelligence" type="Feat Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_FEATURE_MYTHAL_TOUCHED_INTELLIGENCE">
@@ -348,9 +400,7 @@
 		<sheet display="false"/>
 		<rules>
 			<stat name="intelligence" value="1" alt="Mythal Touched" />
-			<stat name="mythal touched:dc" value="8" />
-			<stat name="mythal touched:dc" value="proficiency" />
-			<stat name="mythal touched:dc" value="intelligence" />
+			<stat name="mythal touched:dc" value="intelligence:modifier" bonus="ability" />
 		</rules>
 	</element>
 	<element name="Wisdom" type="Feat Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_FEATURE_MYTHAL_TOUCHED_WISDOM">
@@ -362,9 +412,7 @@
 		<sheet display="false"/>
 		<rules>
 			<stat name="wisdom" value="1" alt="Mythal Touched" />
-			<stat name="mythal touched:dc" value="8" />
-			<stat name="mythal touched:dc" value="proficiency" />
-			<stat name="mythal touched:dc" value="wisdom" />
+			<stat name="mythal touched:dc" value="wisdom:modifier" bonus="ability" />
 		</rules>
 	</element>
 	<element name="Charisma" type="Feat Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_FEATURE_MYTHAL_TOUCHED_CHARISMA">
@@ -376,9 +424,7 @@
 		<sheet display="false"/>
 		<rules>
 			<stat name="charisma" value="1" alt="Mythal Touched" />
-			<stat name="mythal touched:dc" value="8" />
-			<stat name="mythal touched:dc" value="proficiency" />
-			<stat name="mythal touched:dc" value="charisma" />
+			<stat name="mythal touched:dc" value="charisma:modifier" bonus="ability" />
 		</rules>
 	</element>
 
@@ -403,11 +449,11 @@
 	</element>
 
 	<element name="Purple Dragon Commandant" type="Feat" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_PURPLE_DRAGON_COMMANDANT">
-		<requirements>([character:4],ID_WOTC_FRHOF_PURPLE_DRAGON_ROOK)||ID_WOTC_FRHOF_GRANTS_FEAT_UNLOCKER</requirements>
+		<requirements>([character:4],(ID_WOTC_FRHOF_FEAT_PURPLE_DRAGON_ROOK||ID_ALE_GRANTS_MARTIAL_WEAPON_PROFICIENCY))||ID_WOTC_FRHOF_GRANTS_FEAT_UNLOCKER</requirements>
 		<supports>General</supports>
-		<prerequisite>Level 4+, Purple Dragon Rook Feat</prerequisite>
+		<prerequisite>Level 4+, Purple Dragon Rook Feat or Martial Weapon Proficiency</prerequisite>
 		<description>
-			<p class="flavor">General Feat (Prerequisite: Level 4+, Purple Dragon Rook Feat)</p>
+			<p class="flavor">General Feat (Prerequisite: Level 4+, Purple Dragon Rook Feat or Martial Weapon Proficiency)</p>
 			<p>You gain the following benefits.</p>
 			<p class="indent"><b><i>Ability Score Increase.</i></b> Increase your Strength or Dexterity score by 1, to a maximum of 20.</p>
 			<p class="indent"><b><i>Encourage Ally.</i></b> As a Bonus Action, you bolster one ally you can see within 30 feet. The ally gains Temporary Hit Points equal to 2d6 plus the modifier of the ability score increased by this feat. You can take this Bonus Action a number of times equal to your Proficiency Bonus, and you regain all uses when you finish a Long Rest.</p>
@@ -448,11 +494,11 @@
 	</element>
 
 	<element name="Spellfire Adept" type="Feat" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_FEAT_SPELLFIRE_ADEPT">
-		<requirements>([character:4],ID_WOTC_FRHOF_FEAT_SPELLFIRE_SPARK)||ID_WOTC_FRHOF_GRANTS_FEAT_UNLOCKER</requirements>
+		<requirements>([character:4],ID_WOTC_FRHOF_FEAT_SPELLFIRE_SPARK||ID_INTERNAL_GRANTS_SPELLCASTING_FEATURE||ID_INTERNAL_GRANTS_PACT_MAGIC_FEATURE)||ID_WOTC_FRHOF_GRANTS_FEAT_UNLOCKER</requirements>
 		<supports>General</supports>
-		<prerequisite>Level 4+, Spellfire Spark Feat</prerequisite>
+		<prerequisite>Level 4+, Spellfire Spark Feat or the Spellcasting or Pact Magic Feature</prerequisite>
 		<description>
-			<p class="flavor">General Feat (Prerequisite: Level 4+, Spellfire Spark Feat)</p>
+			<p class="flavor">General Feat (Prerequisite: Level 4+, Spellfire Spark Feat or the Spellcasting or Pact Magic Feature)</p>
 			<p>You gain the following benefits.</p>
 			<p class="indent"><b><i>Ability Score Increase.</i></b> Increase your Intelligence, Wisdom, or Charisma score by 1, to a maximum of 20.</p>
 			<p class="indent"><b><i>Fueled Spellfire.</i></b> Once per turn, when a spell you cast deals Radiant damage, you can expend up to two Hit Point Dice, roll them, and add the total rolled to one damage roll of the spell.</p>
@@ -542,7 +588,7 @@
 			When you finish a Long Rest, choose a skill in which you have proficiency. You have Expertise in that skill until you finish your next Long Rest.</description>
 		</sheet>
 		<rules>
-			<select type="Ability Score Improvement" name="Ability Score Increase (Zhentarim Tactics)" supports="ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_FEAT_STRENGTH|ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_FEAT_DEXTERITY" />
+			<select type="Ability Score Improvement" name="Ability Score Increase (Zhentarim Tactics)" supports="ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_FEAT_DEXTERITY|ID_INTERNAL_ABILITY_SCORE_IMPROVEMENT_FEAT_CHARISMA" />
 			<select type="Proficiency" name="Expertise (Zhentarim Tactics)" supports="Expertise" />
 		</rules>
 	</element>
@@ -551,7 +597,8 @@
 	<element name="Feat Unlocker" type="Item" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_ITEM_FEAT_UNLOCKER">
 		<compendium display="false" />
 		<description>
-			<p>Once equipped, this item allows you to ignore prerequisites for all of the <i>Forgotten Realms: Heroes of Faerûn</i> Feats, including level requirements.</p>
+			<p>Once equipped, this item allows you to ignore prerequisites for most of the Feats from <i>Forgotten Realms: Heroes of Faerûn</i> Source, including level requirements.</p>
+			<p><b>Note:</b> <i>Dragonscarred</i> Feat can't be fully unlocked with this item, as one of its features is based on <i>Cult of the Dragon Initiate</i> feature, so this item only removes level requirement for that Feat.</p>
 		</description>
 		<setters>
 			<set name="category">Additional Feature</set>
@@ -562,6 +609,5 @@
 			<grant type="Grants" id="ID_WOTC_FRHOF_GRANTS_FEAT_UNLOCKER" />
 		</rules>
 	</element>
-
 	<element name="Feat Unlocker" type="Grants" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_GRANTS_FEAT_UNLOCKER" />
 </elements>

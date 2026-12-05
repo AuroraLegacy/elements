@@ -28,17 +28,15 @@
 	</element>
 
 	<element name="Level 3: Moon's Inspiration" type="Archetype Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_BARD_MOON_MOONS_INSPIRATION">
-		<requirements>!ID_INTERNAL_FRHOF_FEATURE_REPLACEMENT_BARD_MOON_MOONS_INSPIRATION</requirements>
+		<requirements>!(ID_INTERNAL_FRHOF_FEATURE_REPLACEMENT_BARD_MOON_MOONS_INSPIRATION||ID_WOTC_FRHOF_ARCHETYPE_FEATURE_BARD_MOON_EVENTIDES_SPLENDOR)</requirements>
 		<description>
 			<p>The primal and ever-changing power of the moon flows through you, granting you the following benefits.</p>
 			<p class="indent"><em><strong>Inspired Eclipse.</strong></em> When you take a Bonus Action to give a creature a Bardic Inspiration die, you can have the Invisible condition and teleport up to 30 feet to an unoccupied space you can see as part of that Bonus Action. This invisibility lasts until the start of your next turn and ends early immediately after you make an attack roll, deal damage, or cast a spell.</p>
 			<p class="indent"><em><strong>Lunar Vitality.</strong></em> Once per turn when you restore Hit Points to a creature with a spell, you can expend a Bardic Inspiration die and increase the amount of Hit Points restored by a number equal to a roll of the Bardic Inspiration die. The creature's Speed also increases by 10 feet until the end of its next turn.</p>
 		</description>
-		<sheet alt="Moon's Inspiration">
-			<description>When you give a creature a Bardic Inspiration die, you can have the Invisible condition and teleport up to 30ft to an unoccupied space you can see. This invisibility lasts until the start of your next turn or until immediately after you make an attack roll, deal damage, or cast a spell. &#13;
-			Additionally, once per turn when you restore Hit Points to a creature with a spell, you can expend a Bardic Inspiration die and increase the amount restored by a roll of that die. The creature's Speed also increases by 10ft until the end of its next turn.</description>
-			<description level="14">When you give a creature a Bardic Inspiration die, you and the creature can both have the Invisible condition and teleport up to 30ft to an unoccupied space that can be seen. This invisibility lasts until the start of each creature's next turn or until immediately after the creature makes an attack roll, deals damage, or casts a spell. &#13;
-			Additionally, once per turn when you restore Hit Points to a creature with a spell, you can either expend a Bardic Inspiration die or roll a 1d6 and increase the amount restored by a roll of that die. If you roll a 1d6, you do not expend a use of your Bardic Inspiration. The creature's Speed also increases by 10ft until the end of its next turn.</description>
+		<sheet usage="1/Turn" alt="Moon's Inspiration">
+			<description>When you restore Hit Points to a creature with a spell, you can expend a Bardic Inspiration die and increase the amount restored by a roll of that die. The creature's Speed also increases by 10ft. until the end of its next turn. &#13;
+			Additionally, when you give a creature a Bardic Inspiration die, you can have the Invisible condition and teleport up to 30ft. to an unoccupied space you can see. This invisibility lasts until the start of your next turn or until immediately after you make an attack roll, deal damage, or cast a spell.</description>
 		</sheet>
 	</element>
 
@@ -46,7 +44,7 @@
 		<requirements>!ID_INTERNAL_FRHOF_FEATURE_REPLACEMENT_BARD_MOON_PRIMAL_LORE</requirements>
 		<description>
 			<p>You learn Druidic and one cantrip from the Druid spell list. It counts as a Bard spell for you but doesn't count against the number of cantrips you know. Whenever you gain a Bard level, you can replace this cantrip with another cantrip of your choice from the Druid spell list.</p>
-			<p class="indent">Additionally, choose one of the following skills: <i>Animal Handling, Insight, Medicine, Nature, Perception,</i> or <i>Survival</i>. You have proficiency in that skill.</p>
+			<p class="indent">Additionally, choose one of the following skills: Animal Handling, Insight, Medicine, Nature, Perception, or Survival. You have proficiency in that skill.</p>
 		</description>
 		<sheet alt="Primal Lore">
 			<description>Whenever you gain a Bard level, you can replace the cantrip gained by this feature with another of your choice from the Druid spell list.</description>
@@ -62,11 +60,11 @@
 		<requirements>!ID_INTERNAL_FRHOF_FEATURE_REPLACEMENT_BARD_MOON_BLESSING_OF_MOONLIGHT</requirements>
 		<description>
 			<p>You always have the <i>Moonbeam</i> spell prepared.</p>
-			<p class="indent">When you cast <i>Moonbeam</i>, you can modify the spell so that you glow faintly while the spell is active. While glowing, you shed Dim Light out to 5 feet, and whenever a creature fails its saving throw against the effects of this Moonbeam, another creature of your choice that you can see within 60 feet of yourself regains 2d4 Hit Points.</p>
-			<p class="indent">Once you use this feature to modify a casting of Moonbeam, you can't use it again until you finish a Long Rest.</p>
+			<p class="indent">When you cast <i>Moonbeam</i>, you can modify the spell so that you glow faintly while the spell is active. While glowing, you shed Dim Light out to 5 feet, and whenever a creature fails its saving throw against the effects of this <i>Moonbeam</i>, another creature of your choice that you can see within 60 feet of yourself regains 2d4 Hit Points.</p>
+			<p class="indent">Once you use this feature to modify a casting of <i>Moonbeam</i>, you can't use it again until you finish a Long Rest.</p>
 		</description>
 		<sheet alt="Blessing of Moonlight" usage="1/Long Rest">
-			<description>When you cast Moonbeam, you can modify the spell so that you shed Dim Light out to 5ft, and whenever a creature fails its saving throw against the spell, one creature of your choice within 60ft of yourself can regain 2d4 Hit Points.</description>
+			<description>When you cast Moonbeam, you can modify the spell so that you shed Dim Light out to 5ft., and whenever a creature fails its saving throw against the spell, one creature of your choice within 60ft. of yourself can regain 2d4 Hit Points.</description>
 		</sheet>
 		<rules>
 			<grant type="Spell" id="ID_WOTC_PHB24_SPELL_MOONBEAM" spellcasting="Bard" />
@@ -74,14 +72,18 @@
 	</element>
 
 	<element name="Level 14: Eventide's Splendor" type="Archetype Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_BARD_MOON_EVENTIDES_SPLENDOR">
-		<requirements>!ID_INTERNAL_FRHOF_FEATURE_REPLACEMENT_BARD_MOON_EVENTIDES_SPLENDOR</requirements>
+		<requirements>!(ID_INTERNAL_FRHOF_FEATURE_REPLACEMENT_BARD_MOON_MOONS_INSPIRATION||ID_INTERNAL_FRHOF_FEATURE_REPLACEMENT_BARD_MOON_EVENTIDES_SPLENDOR)</requirements>
 		<description>
 			<p>You become suffused with the might of the moon, improving your Moon's Inspiration in the following ways.</p>
 			<p class="indent"><em><strong>Shadow of the New Moon.</strong></em> When you use Inspired Eclipse, the creature who received the Bardic Inspiration die can also have the Invisible condition and immediately take a Reaction to teleport up to 30 feet to an unoccupied space it can see. The creature remains Invisible until the start of its next turn.</p>
 			<p class="indent"><em><strong>Vibrance of the Full Moon.</strong></em> When you use Lunar Vitality, you can roll 1d6 and use the number rolled in place of expending a Bardic Inspiration die.</p>
 		</description>
-		<sheet display="false" />
+		<sheet usage="1/Turn" alt="Moon's Inspiration">
+			<description>When you restore Hit Points to a creature with a spell, you can either expend a Bardic Inspiration die or roll a 1d6 and increase the amount restored by a roll of that die. The creature's Speed also increases by 10ft. until the end of its next turn. &#13;
+			Additionally, when you give a creature a Bardic Inspiration die, you and that creature can both gain the Invisible condition and teleport up to 30ft. to an unoccupied space that can be seen (the creature must take a Reaction to teleport). This invisibility lasts until the start of each creature's next turn or until immediately after the creature makes an attack roll, deals damage, or casts a spell.</description>
+		</sheet>
 	</element>
+	<!-- Eventide's Splendor element is acting as an improved version of the Moon's Inspiration element that combines benefits of both features to save space and removes the original feature. Requirements in it allow to still replace Eventide's Splendor without affecting Moon's Inspiration. And since Eventide's Splendor is pretty much useless without Moon's Inspiration, if you remove the latter, this feature is removed as well -->
 
 	<!--Feature Replacement Grants-->
 	<element name="Moon's Inspiration Feature Replacement" type="Grants" source="Internal" id="ID_INTERNAL_FRHOF_FEATURE_REPLACEMENT_BARD_MOON_MOONS_INSPIRATION" />
