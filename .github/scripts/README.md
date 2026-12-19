@@ -6,10 +6,10 @@ This enforces the link and version rules described in [CONTRIBUTING.md](../CONTR
 
 ## When CI runs
 
-- **Event:** pull request targeting `master`
-- **Path filter:** the PR must touch at least one `**/*.index` or `**/*.xml` file
+- **Pull request** targeting `master`, when the PR touches at least one `**/*.index` or `**/*.xml` file
+- **Manual run** (`workflow_dispatch`): Actions → **Validate Elements** → **Run workflow**, on any branch; compares that branch to `origin/master` by default (optional **base_ref** input overrides the base branch name)
 
-PRs that only change other paths (for example, only `.github` or docs) do not trigger this workflow.
+PRs that only change other paths (for example, only `.github` or docs) do not trigger this workflow automatically. Use a manual run to validate Elements changes without opening a PR, or to re-check after workflow/script updates.
 
 ## What gets validated
 
@@ -73,8 +73,11 @@ Options:
 | `--base-ref` | Git ref for the merge base comparison (default: `origin/master`). |
 | `--repo-root` | Repository root (default: inferred from script location). |
 | `ELEMENTS_URL_PREFIX` | Expected raw URL prefix when forks use different hosts or paths. |
+| `VALIDATE_ELEMENTS_NO_ANNOTATIONS` | Set to `1` / `true` / `yes` in CI to print errors only (no PR annotations or job summary). |
 
 Exit codes: `0` success, `1` validation failures, `2` git or usage error.
+
+In GitHub Actions (`GITHUB_ACTIONS=true`), each failure is also emitted as a workflow `::error` command so it appears inline on the PR **Files changed** tab, and a short report is appended to the job summary. Version failures anchor to the `<update version="...">` line when it can be found.
 
 ### Example failures
 

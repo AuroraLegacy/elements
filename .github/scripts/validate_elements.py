@@ -293,6 +293,96 @@ def validate_versions(
     return errors
 
 
+def escape_github_actions_property(text: str) -> str:
+    """Escape workflow-command property values (``title``, etc.) per Actions toolkit."""
+    return (
+        text.replace("%", "%25")
+        .replace("\r\n", "%0D%0A")
+        .replace("\n", "%0A")
+        .replace("\r", "%0D")
+        .replace(":", "%3A")
+        .replace(",", "%2C")
+    )
+
+
+def escape_github_actions_message(text: str) -> str:
+    """Escape the message body after ``::`` (colons are allowed; do not encode as ``%3A``)."""
+    return (
+        text.replace("%", "%25")
+        .replace("\r\n", "%0A")
+        .replace("\n", "%0A")
+        .replace("\r", "%0D")
+    )
+
+
+def format_github_annotation(
+    level: str,
+    file_path: str,
+    message: str,
+    *,
+    line: int = 1,
+    title: str | None = None,
+) -> str:
+    """Build a ``::error`` / ``::warning`` workflow command for CI annotations."""
+    props = [f"file={file_path}", f"line={line}"]
+    if title:
+        props.append(f"title={escape_github_actions_property(title)}")
+    body = escape_github_actions_message(message)
+    return f"::{level} {','.join(props)}::{body}"
+
+
+def github_annotations_enabled() -> bool:
+    """True when running in GitHub Actions and annotations were not disabled."""
+    return os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get(
+        "VALIDATE_ELEMENTS_NO_ANNOTATIONS"
+    ) not in ("1", "true", "yes")
+
+
+def find_update_version_line(repo_root: Path, path: str) -> int:
+    """Return the 1-based line number of ``<info><update version=...>``, or ``1`` if missing."""
+    try:
+        content = (repo_root / path).read_text(encoding="utf-8")
+    except OSError:
+        return 1
+    for line_number, line in enumerate(content.splitlines(), start=1):
+        if "<update" in line and "version=" in line:
+            return line_number
+    return 1
+
+
+def write_github_step_summary(
+    url_errors: dict[str, list[str]],
+    version_errors: list[tuple[str, str]],
+) -> None:
+    """Append a markdown report visible on the failed job summary page."""
+    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if not summary_path:
+        return
+
+    lines = [
+        "## Elements validation failed",
+        "",
+        "Fix the issues below in the listed files, then push again.",
+        "",
+    ]
+
+    for path, errors in sorted(url_errors.items()):
+        lines.append(f"### `{path}`")
+        lines.append("")
+        for error in errors:
+            lines.append(f"- {error}")
+        lines.append("")
+
+    for path, error in version_errors:
+        lines.append(f"### `{path}`")
+        lines.append("")
+        lines.append(f"- {error}")
+        lines.append("")
+
+    with open(summary_path, "a", encoding="utf-8") as summary_file:
+        summary_file.write("\n".join(lines))
+
+
 def build_validation_targets(
     changed_files: list[str],
     base_ref: str,
@@ -318,17 +408,45 @@ def build_validation_targets(
 def print_errors(
     url_errors: dict[str, list[str]],
     version_errors: list[tuple[str, str]],
+    *,
+    repo_root: Path,
 ) -> None:
+    """Print failures for local runs; in CI, also emit annotations and a job summary."""
+    use_github_output = github_annotations_enabled()
+
     for path, errors in sorted(url_errors.items()):
         print(path + ":")
         for error in errors:
             print(f"  - {error}")
+            if use_github_output:
+                section = error.split(":", 1)[0] if ": " in error else "validation"
+                print(
+                    format_github_annotation(
+                        "error",
+                        path,
+                        error,
+                        title=section,
+                    )
+                )
         print()
 
     for path, error in version_errors:
         print(path + ":")
         print(f"  - {error}")
+        if use_github_output:
+            print(
+                format_github_annotation(
+                    "error",
+                    path,
+                    error,
+                    line=find_update_version_line(repo_root, path),
+                    title="version",
+                )
+            )
         print()
+
+    if use_github_output and (url_errors or version_errors):
+        write_github_step_summary(url_errors, version_errors)
 
 
 def default_repo_root() -> Path:
@@ -389,7 +507,7 @@ def main() -> int:
     version_errors = validate_versions(modified_files, args.base_ref, repo_root)
 
     if url_errors or version_errors:
-        print_errors(url_errors, version_errors)
+        print_errors(url_errors, version_errors, repo_root=repo_root)
         return 1
 
     print(
