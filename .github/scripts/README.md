@@ -1,0 +1,105 @@
+# Validate Elements (PR check)
+
+Automated checks for Aurora Builder **Elements** metadata in `.index` and `.xml` files. The GitHub Actions workflow [`.github/workflows/validate-elements.yml`](../workflows/validate-elements.yml) runs the validator script in this folder on pull requests.
+
+This enforces the link and version rules described in [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## When CI runs
+
+- **Event:** pull request targeting `master`
+- **Path filter:** the PR must touch at least one `**/*.index` or `**/*.xml` file
+
+PRs that only change other paths (for example, only `.github` or docs) do not trigger this workflow.
+
+## What gets validated
+
+The script compares the PR branch to the base branch (`origin/master` by default) using `git diff base...HEAD`.
+
+### Scope
+
+1. Every **added, modified, copied, or renamed** `.index` / `.xml` file in the PR.
+2. Any **newly listed** child file in a **changed** `.index` (new `name` in a `<files>` block that was not on the base branch), if that file exists in the PR checkout.
+
+### XML blocks that are read
+
+Only `<file name="..." url="...">` entries inside:
+
+| Block | File types | Error label |
+|-------|------------|-------------|
+| `<info><update>` | `.index`, `.xml` | `update` |
+| `<files>` (top-level, sibling of `<info>`) | `.index` | `files` |
+| `<info><files>` | `.index` | `info/files` |
+
+Other attributes (for example `<author url="...">`) and tags like `<obsolete>` are ignored.
+
+### URL and filename checks
+
+For each `<file>` in those blocks:
+
+| Rule | Description |
+|------|-------------|
+| Prefix | `url` must start with `https://raw.githubusercontent.com/AuroraLegacy/elements/master/` unless overridden (see below). |
+| Basename | `name` must match the filename in the URL path after that prefix. |
+| Exists on disk | The URL path must point to a file present in the PR checkout (no HTTP fetch; unmerged PRs are validated locally). |
+| Self-reference | In `<update>`, the URL path must be the same as the containing file’s repo-relative path. |
+
+If an index lists a file that is not in the repo, the error is reported on the **index** only (the missing path is not parsed as a second container).
+
+New index rows are detected by **`name`**, not by URL changes, so fixing a typo on an existing row does not treat a wrong path as a new file.
+
+### Version checks
+
+Applies only to **modified** `.index` / `.xml` files (not git status **Added**).
+
+| Rule | Description |
+|------|-------------|
+| Present | PR version must have `<info><update version="...">`. |
+| Increased | `version` on the PR branch must be **strictly greater** than on the base branch (numeric tuple comparison; any bump is allowed, not only +1 on the last segment). |
+
+New files in the PR, or existing `.xml` files only newly linked from an index, do not require a version bump by this script.
+
+## Local usage
+
+From the repository root, with changes **committed** on your branch (same as CI):
+
+```bash
+python .github/scripts/validate_elements.py --base-ref origin/master
+```
+
+Options:
+
+| Flag / env | Purpose |
+|------------|---------|
+| `--base-ref` | Git ref for the merge base comparison (default: `origin/master`). |
+| `--repo-root` | Repository root (default: inferred from script location). |
+| `ELEMENTS_URL_PREFIX` | Expected raw URL prefix when forks use different hosts or paths. |
+
+Exit codes: `0` success, `1` validation failures, `2` git or usage error.
+
+### Example failures
+
+```text
+core/players-handbook-2024/classes/class-bard.xml:
+  - version must increase when file is modified (base: 0.0.1, head: 0.0.1)
+
+core/monster-manual.index:
+  - files: URL path does not exist in repo: core/monster-manual/missing.xml
+```
+
+## CI implementation
+
+- **Runner:** `ubuntu-latest`
+- **Python:** 3.12 via `actions/setup-python@v5`
+- **Dependencies:** none (stdlib only)
+- **Checkout:** full history (`fetch-depth: 0`) so base-branch versions and index diffs are available
+
+## Requiring the check before merge
+
+After this workflow is on `master`, enable branch protection and require the status check **Validate Elements** (job name in the workflow file).
+
+## Out of scope
+
+- Aurora Builder runtime / sheet validation
+- Element content, IDs, or formatting
+- External URLs outside `<update>` / `<files>` `<file>` entries
+- Automatic version bumps

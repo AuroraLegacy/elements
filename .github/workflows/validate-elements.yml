@@ -1,0 +1,27 @@
+name: Validate Elements
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - '**/*.index'
+      - '**/*.xml'
+
+jobs:
+  validate:
+    name: Validate Elements
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate index and XML files
+        run: python .github/scripts/validate_elements.py --base-ref origin/${{ github.base_ref }}
