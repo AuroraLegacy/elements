@@ -1,0 +1,40 @@
+name: Validate Elements
+
+on:
+  pull_request:
+    branches: [master]
+    paths:
+      - '**/*.index'
+      - '**/*.xml'
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: Base branch to compare against (without origin/ prefix)
+        required: false
+        default: master
+        type: string
+
+jobs:
+  validate:
+    name: Validate Elements
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate index and XML files
+        env:
+          # github.base_ref is only set for pull_request; manual runs use the input (default master).
+          VALIDATE_BASE_REF: >-
+            ${{ github.event_name == 'pull_request'
+                && format('origin/{0}', github.base_ref)
+                || format('origin/{0}', github.event.inputs.base_ref || 'master') }}
+        run: python .github/scripts/validate_elements.py --base-ref "$VALIDATE_BASE_REF"
