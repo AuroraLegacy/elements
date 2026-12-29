@@ -25,12 +25,12 @@ jobs:
   publish-status:
     name: Team Approvals
     runs-on: ubuntu-latest
-    # Fork-head PRs: only pull_request_target gets ORG_READ_TOKEN on public repos.
-    # pull_request_review runs when the secret exists (same-repo PRs); otherwise skip — re-run this workflow or push to refresh.
+    # pull_request_review on fork heads cannot use org secrets on public repos — skip that event only.
     if: >-
       github.repository == 'AuroraLegacy/elements' &&
       github.event.pull_request.base.ref == 'master' &&
-      (github.event_name == 'pull_request_target' || secrets.ORG_READ_TOKEN != '')
+      (github.event_name == 'pull_request_target' ||
+      github.event.pull_request.head.repo.fork != true)
     steps:
       - name: Require ORG_READ_TOKEN
         env:
