@@ -1,0 +1,128 @@
+# Required PR context (branch protection): team-approvals  (commit status, not job title)
+#
+# Job title is intentionally different so the PR shows one required line: team-approvals.
+# Every PR into master on AuroraLegacy/elements (including fork heads). Not on fork repo copies.
+# Uses pull_request_target so ORG_READ_TOKEN is available on fork-head PRs (pull_request does not
+# pass repo secrets). No checkout — only trusted API calls via github-script.
+#
+# Approvals are re-counted on pull_request_target and pull_request_review via status team-approvals.
+#
+# Secrets: ORG_READ_TOKEN only — org Members (read); repo pull requests + commit statuses.
+name: Check Required Approvals
+
+on:
+  pull_request_target:
+    branches: [master]
+    types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  pull-requests: read
+  statuses: write
+
+jobs:
+  publish-status:
+    name: Team Approvals
+    runs-on: ubuntu-latest
+    # pull_request_review on fork heads cannot use org secrets on public repos — skip that event only.
+    if: >-
+      github.repository == 'AuroraLegacy/elements' &&
+      github.event.pull_request.base.ref == 'master' &&
+      (github.event_name == 'pull_request_target' ||
+      github.event.pull_request.head.repo.fork != true)
+    steps:
+      - name: Require ORG_READ_TOKEN
+        env:
+          ORG_READ_TOKEN: ${{ secrets.ORG_READ_TOKEN }}
+        run: |
+          if [ -z "$ORG_READ_TOKEN" ]; then
+            echo "::error::ORG_READ_TOKEN is missing. Add it as a repository secret on AuroraLegacy/elements."
+            exit 1
+          fi
+
+      - name: Count Reviewers team approvals
+        uses: actions/github-script@v7
+        env:
+          ORG_READ_TOKEN: ${{ secrets.ORG_READ_TOKEN }}
+        with:
+          github-token: ${{ secrets.ORG_READ_TOKEN }}
+          script: |
+            const org = context.repo.owner;
+            const repo = context.repo.repo;
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              core.setFailed('Expected pull_request on workflow payload.');
+              return;
+            }
+            const pullNumber = pr.number;
+            const headSha = pr.head.sha;
+            const authorLogin = pr.user?.login?.toLowerCase();
+
+            const teamSlug = 'reviewers';
+            const requiredApprovals = 2;
+
+            let teamLogins = new Set();
+            try {
+              const members = await github.paginate(
+                github.rest.teams.listMembersInOrg,
+                { org, team_slug: teamSlug, per_page: 100 }
+              );
+              teamLogins = new Set(members.map((m) => m.login.toLowerCase()));
+            } catch (error) {
+              const description = `Cannot load @${org}/${teamSlug} (ORG_READ_TOKEN or slug).`;
+              await github.rest.repos.createCommitStatus({
+                owner: org,
+                repo,
+                sha: headSha,
+                state: 'error',
+                context: 'team-approvals',
+                description: description.slice(0, 140),
+              });
+              core.setFailed(description);
+              return;
+            }
+
+            const reviews = await github.paginate(
+              github.rest.pulls.listReviews,
+              { owner: org, repo, pull_number: pullNumber, per_page: 100 }
+            );
+
+            const latestStateByUser = new Map();
+            for (const review of reviews) {
+              const user = review.user?.login?.toLowerCase();
+              if (!user || !teamLogins.has(user)) continue;
+              if (user === authorLogin) continue;
+
+              if (
+                review.state === 'APPROVED' ||
+                review.state === 'CHANGES_REQUESTED' ||
+                review.state === 'DISMISSED'
+              ) {
+                latestStateByUser.set(user, review.state);
+              }
+            }
+
+            const approvals = [...latestStateByUser.values()].filter(
+              (state) => state === 'APPROVED'
+            ).length;
+
+            const passed = approvals >= requiredApprovals;
+            const description = `${approvals}/${requiredApprovals} approvals from @${org}/${teamSlug} (excl. author)`;
+
+            await github.rest.repos.createCommitStatus({
+              owner: org,
+              repo,
+              sha: headSha,
+              state: passed ? 'success' : 'failure',
+              context: 'team-approvals',
+              description: description.slice(0, 140),
+            });
+
+            await core.summary.addHeading('team-approvals').addRaw(description).write();
+
+            // Pass/fail is on the commit status (single required name). Do not fail this job
+            // or the PR would show a second red check alongside team-approvals.
+            if (!passed) {
+              core.notice(`team-approvals: ${description}`);
+            }
