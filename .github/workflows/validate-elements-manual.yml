@@ -1,0 +1,30 @@
+# Manual validation only — not used for branch protection (avoids a second PR check name).
+name: CI / validate elements (manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      base_ref:
+        description: Base branch to compare against (without origin/ prefix)
+        required: false
+        default: master
+        type: string
+
+jobs:
+  validate:
+    name: Validate Elements (manual)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate index and XML files
+        run: python .github/scripts/validate_elements.py --base-ref "origin/${{ inputs.base_ref }}"

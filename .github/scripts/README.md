@@ -1,13 +1,13 @@
 # Validate Elements (PR check)
 
-Automated checks for Aurora Builder **Elements** metadata in `.index` and `.xml` files. The GitHub Actions workflow [`.github/workflows/validate-elements.yml`](../workflows/validate-elements.yml) runs the validator script in this folder on pull requests.
+Automated checks for Aurora Builder **Elements** metadata in `.index` and `.xml` files. Pull requests use [`.github/workflows/validate-elements.yml`](../workflows/validate-elements.yml). Optional manual runs use [`.github/workflows/validate-elements-manual.yml`](../workflows/validate-elements-manual.yml) (separate workflow so PRs do not get a second check name).
 
 This enforces the link and version rules described in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## When CI runs
 
 - **Pull request** targeting `master` (always). If the PR has no changed `.index` / `.xml` files, the script prints a short message and exits successfully so the required **Validate Elements** check still appears on docs-only or workflow-only PRs.
-- **Manual run** (`workflow_dispatch`): Actions → **Validate Elements** → **Run workflow**, on any branch; compares that branch to `origin/master` by default (optional **base_ref** input overrides the base branch name)
+- **Manual run:** Actions → **CI / validate elements (manual)** → **Run workflow**, on any branch; compares that branch to `origin/master` by default (optional **base_ref** input overrides the base branch name). Check name **Validate Elements (manual)** is not used for branch protection.
 
 ## What gets validated
 
@@ -96,12 +96,16 @@ core/monster-manual.index:
 
 ## Requiring checks before merge
 
-After these workflows are on `master`, enable branch protection on `master` and require:
+After these workflows are on `master`, enable branch protection on `master` and require **exactly these two names** (no event suffixes):
 
-| Required status | Workflow | Purpose |
-| --- | --- | --- |
-| **Validate Elements** | `validate-elements.yml` | Index/XML validation |
-| **team-approvals** | `team-approvals.yml` | At least two approvals from org team **Reviewers** (excluding the PR author) |
+| Required check name | Kind | Workflow | Purpose |
+| --- | --- | --- | --- |
+| **Validate Elements** | Actions job check | `validate-elements.yml` | Index/XML validation |
+| **team-approvals** | Commit status | `team-approvals.yml` | Two approvals from org team **Reviewers** (excl. author) |
+
+**Validate Elements** — The workflow `name` (`CI / validate elements (PR)`) is only for the Actions tab. Branch protection must use the **job** name **Validate Elements**. Manual runs live in `validate-elements-manual.yml` so they do not create **Validate Elements (pull_request)** duplicate entries.
+
+**team-approvals** — Uses the commit statuses API with context `team-approvals` so one name updates on open, push, and review. Do not require the job **Publish team-approvals status** in branch protection.
 
 ### Team approvals setup
 
@@ -109,7 +113,7 @@ Applies only to **same-repository** pull requests into **`master`** on **`Aurora
 
 1. Create an org team named **Reviewers** (slug `reviewers`) and add members who may approve merges.
 2. Add repository secret **`ORG_READ_TOKEN`** on **AuroraLegacy/elements**: a fine-grained PAT or GitHub App token with **read access to organization members and teams** for this org.
-3. In branch protection / rulesets on **master**, require the commit status context **`team-approvals`** (not the job display name).
+3. In branch protection / rulesets on **master**, require **`team-approvals`** only (commit status context, not the job **Publish team-approvals status**).
 
 ## Out of scope
 

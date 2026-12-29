@@ -1,12 +1,11 @@
-# Posts commit status `team-approvals` on the PR head SHA. Require that check in
-# branch protection on AuroraLegacy/elements master (alongside Validate Elements)
-# until two distinct members of the org Reviewers team have approved.
+# Required PR context (branch protection): team-approvals  (commit status, not job title)
 #
-# Runs only on AuroraLegacy/elements for same-repository PRs into master (not on
-# fork copies of the repo and not for PRs whose head branch lives on a fork).
+# Job title is intentionally different so the PR shows one required line: team-approvals.
+# Approvals are re-counted on pull_request and pull_request_review via the same status context.
 #
-# Secrets: ORG_READ_TOKEN — PAT or GitHub App installation token with read:org.
-name: Require Team Approvals
+# Secrets: ORG_READ_TOKEN — org Members (read); repo pull requests (read) and
+# commit statuses (read/write).
+name: CI / team approvals
 
 on:
   pull_request:
@@ -20,17 +19,16 @@ permissions:
   statuses: write
 
 jobs:
-  check-team-approvals:
-    name: Team approvals (Reviewers)
+  publish-status:
+    name: Publish team-approvals status
     runs-on: ubuntu-latest
-    # Canonical repo only; same-repo branches into master (excludes fork-head PRs).
     if: >-
       github.repository == 'AuroraLegacy/elements' &&
       github.event.pull_request.base.ref == 'master' &&
       github.event.pull_request.head.repo.full_name ==
       github.event.pull_request.base.repo.full_name
     steps:
-      - name: Count Reviewers team approvals and post status
+      - name: Count Reviewers team approvals
         uses: actions/github-script@v7
         env:
           ORG_READ_TOKEN: ${{ secrets.ORG_READ_TOKEN }}
@@ -48,7 +46,6 @@ jobs:
             const headSha = pr.head.sha;
             const authorLogin = pr.user?.login?.toLowerCase();
 
-            /** Org team slug (GitHub normalizes team names to lowercase slugs). */
             const teamSlug = 'reviewers';
             const requiredApprovals = 2;
 
@@ -60,13 +57,12 @@ jobs:
               );
               teamLogins = new Set(members.map((m) => m.login.toLowerCase()));
             } catch (error) {
-              const state = 'error';
-              const description = `Cannot load @${org}/${teamSlug} members (check ORG_READ_TOKEN and team slug).`;
+              const description = `Cannot load @${org}/${teamSlug} (ORG_READ_TOKEN or slug).`;
               await github.rest.repos.createCommitStatus({
                 owner: org,
                 repo,
                 sha: headSha,
-                state,
+                state: 'error',
                 context: 'team-approvals',
                 description: description.slice(0, 140),
               });
@@ -79,7 +75,6 @@ jobs:
               { owner: org, repo, pull_number: pullNumber, per_page: 100 }
             );
 
-            // Latest review state per user (GitHub keeps full history; only the newest counts).
             const latestStateByUser = new Map();
             for (const review of reviews) {
               const user = review.user?.login?.toLowerCase();
@@ -100,18 +95,21 @@ jobs:
             ).length;
 
             const passed = approvals >= requiredApprovals;
-            const state = passed ? 'success' : 'failure';
             const description = `${approvals}/${requiredApprovals} approvals from @${org}/${teamSlug} (excl. author)`;
 
             await github.rest.repos.createCommitStatus({
               owner: org,
               repo,
               sha: headSha,
-              state,
+              state: passed ? 'success' : 'failure',
               context: 'team-approvals',
               description: description.slice(0, 140),
             });
 
+            await core.summary.addHeading('team-approvals').addRaw(description).write();
+
+            // Pass/fail is on the commit status (single required name). Do not fail this job
+            // or the PR would show a second red check alongside team-approvals.
             if (!passed) {
-              core.setFailed(description);
+              core.notice(`team-approvals: ${description}`);
             }
