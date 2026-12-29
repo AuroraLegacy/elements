@@ -2,14 +2,16 @@
 #
 # Job title is intentionally different so the PR shows one required line: team-approvals.
 # Every PR into master on AuroraLegacy/elements (including fork heads). Not on fork repo copies.
-# Approvals are re-counted on pull_request and pull_request_review via the same status context.
+# Uses pull_request_target so ORG_READ_TOKEN is available on fork-head PRs (pull_request does not
+# pass repo secrets). No checkout — only trusted API calls via github-script.
 #
-# Secrets: ORG_READ_TOKEN — org Members (read); repo pull requests (read) and
-# commit statuses (read/write).
+# Approvals are re-counted on pull_request_target and pull_request_review via status team-approvals.
+#
+# Secrets: ORG_READ_TOKEN only — org Members (read); repo pull requests + commit statuses.
 name: Check Required Approvals
 
 on:
-  pull_request:
+  pull_request_target:
     branches: [master]
     types: [opened, synchronize, reopened]
   pull_request_review:
@@ -23,10 +25,22 @@ jobs:
   publish-status:
     name: Team Approvals
     runs-on: ubuntu-latest
+    # Fork-head PRs: only pull_request_target gets ORG_READ_TOKEN on public repos.
+    # pull_request_review runs when the secret exists (same-repo PRs); otherwise skip — re-run this workflow or push to refresh.
     if: >-
       github.repository == 'AuroraLegacy/elements' &&
-      github.event.pull_request.base.ref == 'master'
+      github.event.pull_request.base.ref == 'master' &&
+      (github.event_name == 'pull_request_target' || secrets.ORG_READ_TOKEN != '')
     steps:
+      - name: Require ORG_READ_TOKEN
+        env:
+          ORG_READ_TOKEN: ${{ secrets.ORG_READ_TOKEN }}
+        run: |
+          if [ -z "$ORG_READ_TOKEN" ]; then
+            echo "::error::ORG_READ_TOKEN is missing. Add it as a repository secret on AuroraLegacy/elements."
+            exit 1
+          fi
+
       - name: Count Reviewers team approvals
         uses: actions/github-script@v7
         env:
