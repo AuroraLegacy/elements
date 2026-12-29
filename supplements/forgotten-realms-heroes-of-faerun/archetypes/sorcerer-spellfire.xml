@@ -43,8 +43,7 @@
 		</sheet>
 		<rules>
 			<select type="Archetype Feature" name="Bolstering Flames" supports="Spellfire Bolstering Flames" default="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_BOLSTERING_FLAMES" />
-			<select type="Archetype Feature" name="Radiant Fire" supports="Spellfire Radiant Fire" default="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_RADIANT_FIRE" requirements="!ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_HONED_SPELLFIRE" />
-			<select type="Archetype Feature" name="Radiant Fire" supports="Spellfire Radiant Fire" default="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_RADIANT_FIRE_HONED_SPELLFIRE" requirements="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_HONED_SPELLFIRE" />
+			<select type="Archetype Feature" name="Radiant Fire" supports="Spellfire Radiant Fire" default="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_RADIANT_FIRE" />
 		</rules>
 	</element>
 	<element name="Bolstering Flames" type="Archetype Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_BOLSTERING_FLAMES">
@@ -58,7 +57,6 @@
 		</sheet>
 		<rules>
 			<stat name="bolstering flames:thp" value="charisma:modifier" />
-			<stat name="bolstering flames:thp" value="level:sorcerer" requirements="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_HONED_SPELLFIRE" />
 		</rules>
 	</element>
 	<element name="Radiant Fire" type="Archetype Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_RADIANT_FIRE">
@@ -68,19 +66,12 @@
 			<p>One creature you can see within 30 feet of yourself takes 1d4 Fire or Radiant damage (your choice).</p>
 		</description>
 		<sheet>
-			<description>One creature you can see within 30 feet of yourself takes 1d4 Fire or Radiant damage (your choice).</description>
-		</sheet>
-	</element>
-	<element name="Radiant Fire" type="Archetype Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_BURST_RADIANT_FIRE_HONED_SPELLFIRE">
-		<compendium display="false" />
-		<supports>Spellfire Radiant Fire</supports>
-		<description>
-			<p>One creature you can see within 30 feet of yourself takes 1d4 Fire or Radiant damage (your choice).</p>
-		</description>
-		<sheet>
-			<description>One creature you can see within 30 feet of yourself takes 1d8 Fire or Radiant damage (your choice).</description>
-		</sheet>
-	</element>
+			<description>One creature you can see within 30 feet of yourself takes 1d{{radiant fire:die}} Fire or Radiant damage (your choice).</description>
+		</sheet>
+		<rules>
+			<stat name="radiant fire:die" value="4" bonus="base" />
+		</rules>
+	</element>
 
 	<element name="Level 3: Spellfire Spells" type="Archetype Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_SPELLFIRE_SPELLS">
 		<requirements>!ID_INTERNAL_FRHOF_FEATURE_REPLACEMENT_SORCERER_SPELLFIRE_SPELLFIRE_SPELLS</requirements>
@@ -131,7 +122,11 @@
 		<description>
 			<p>Your Spellfire Burst improves. You add your Sorcerer level to the Temporary Hit Points gained from Bolstering Flames, and the damage of your Radiant Fire increases to 1d8.</p>
 		</description>
-		<sheet display="false"/>
+		<sheet display="false"/>
+		<rules>
+			<stat name="bolstering flames:thp" value="level:sorcerer" />
+			<stat name="radiant fire:die" value="8" bonus="base" />
+		</rules>
 	</element>
 
 	<element name="Level 18: Crown of Spellfire" type="Archetype Feature" source="Forgotten Realms: Heroes of Faerûn" id="ID_WOTC_FRHOF_ARCHETYPE_FEATURE_SORCERER_SPELLFIRE_CROWN_OF_SPELLFIRE">
