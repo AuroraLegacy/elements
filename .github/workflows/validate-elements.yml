@@ -1,11 +1,10 @@
 name: Validate Elements
 
 on:
+  # No path filter: branch protection requires this check on every PR to master.
+  # The script exits 0 immediately when the PR has no changed .index/.xml files.
   pull_request:
     branches: [master]
-    paths:
-      - '**/*.index'
-      - '**/*.xml'
   workflow_dispatch:
     inputs:
       base_ref:

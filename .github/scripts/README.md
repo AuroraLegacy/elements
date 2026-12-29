@@ -6,10 +6,8 @@ This enforces the link and version rules described in [CONTRIBUTING.md](../CONTR
 
 ## When CI runs
 
-- **Pull request** targeting `master`, when the PR touches at least one `**/*.index` or `**/*.xml` file
+- **Pull request** targeting `master` (always). If the PR has no changed `.index` / `.xml` files, the script prints a short message and exits successfully so the required **Validate Elements** check still appears on docs-only or workflow-only PRs.
 - **Manual run** (`workflow_dispatch`): Actions → **Validate Elements** → **Run workflow**, on any branch; compares that branch to `origin/master` by default (optional **base_ref** input overrides the base branch name)
-
-PRs that only change other paths (for example, only `.github` or docs) do not trigger this workflow automatically. Use a manual run to validate Elements changes without opening a PR, or to re-check after workflow/script updates.
 
 ## What gets validated
 
