@@ -5,7 +5,7 @@
 #
 # Secrets: ORG_READ_TOKEN — org Members (read); repo pull requests (read) and
 # commit statuses (read/write).
-name: CI / team approvals
+name: Check Required Approvals
 
 on:
   pull_request:
@@ -20,7 +20,7 @@ permissions:
 
 jobs:
   publish-status:
-    name: Publish team-approvals status
+    name: Team Approvals
     runs-on: ubuntu-latest
     if: >-
       github.repository == 'AuroraLegacy/elements' &&
