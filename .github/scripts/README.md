@@ -96,9 +96,22 @@ core/monster-manual.index:
 - **Dependencies:** none (stdlib only)
 - **Checkout:** full history (`fetch-depth: 0`) so base-branch versions and index diffs are available
 
-## Requiring the check before merge
+## Requiring checks before merge
 
-After this workflow is on `master`, enable branch protection and require the status check **Validate Elements** (job name in the workflow file).
+After these workflows are on `master`, enable branch protection on `master` and require:
+
+| Required status | Workflow | Purpose |
+| --- | --- | --- |
+| **Validate Elements** | `validate-elements.yml` | Index/XML validation |
+| **team-approvals** | `team-approvals.yml` | At least two approvals from org team **Reviewers** (excluding the PR author) |
+
+### Team approvals setup
+
+Applies only to **same-repository** pull requests into **`master`** on **`AuroraLegacy/elements`**. Fork copies of the repo do not run this workflow; PRs whose head branch is on a fork are skipped (no `team-approvals` status).
+
+1. Create an org team named **Reviewers** (slug `reviewers`) and add members who may approve merges.
+2. Add repository secret **`ORG_READ_TOKEN`** on **AuroraLegacy/elements**: a fine-grained PAT or GitHub App token with **read access to organization members and teams** for this org.
+3. In branch protection / rulesets on **master**, require the commit status context **`team-approvals`** (not the job display name).
 
 ## Out of scope
 

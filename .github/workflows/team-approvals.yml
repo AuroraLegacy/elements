@@ -1,0 +1,117 @@
+# Posts commit status `team-approvals` on the PR head SHA. Require that check in
+# branch protection on AuroraLegacy/elements master (alongside Validate Elements)
+# until two distinct members of the org Reviewers team have approved.
+#
+# Runs only on AuroraLegacy/elements for same-repository PRs into master (not on
+# fork copies of the repo and not for PRs whose head branch lives on a fork).
+#
+# Secrets: ORG_READ_TOKEN — PAT or GitHub App installation token with read:org.
+name: Require Team Approvals
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted, dismissed]
+
+permissions:
+  pull-requests: read
+  statuses: write
+
+jobs:
+  check-team-approvals:
+    name: Team approvals (Reviewers)
+    runs-on: ubuntu-latest
+    # Canonical repo only; same-repo branches into master (excludes fork-head PRs).
+    if: >-
+      github.repository == 'AuroraLegacy/elements' &&
+      github.event.pull_request.base.ref == 'master' &&
+      github.event.pull_request.head.repo.full_name ==
+      github.event.pull_request.base.repo.full_name
+    steps:
+      - name: Count Reviewers team approvals and post status
+        uses: actions/github-script@v7
+        env:
+          ORG_READ_TOKEN: ${{ secrets.ORG_READ_TOKEN }}
+        with:
+          github-token: ${{ secrets.ORG_READ_TOKEN }}
+          script: |
+            const org = context.repo.owner;
+            const repo = context.repo.repo;
+            const pr = context.payload.pull_request;
+            if (!pr) {
+              core.setFailed('Expected pull_request on workflow payload.');
+              return;
+            }
+            const pullNumber = pr.number;
+            const headSha = pr.head.sha;
+            const authorLogin = pr.user?.login?.toLowerCase();
+
+            /** Org team slug (GitHub normalizes team names to lowercase slugs). */
+            const teamSlug = 'reviewers';
+            const requiredApprovals = 2;
+
+            let teamLogins = new Set();
+            try {
+              const members = await github.paginate(
+                github.rest.teams.listMembersInOrg,
+                { org, team_slug: teamSlug, per_page: 100 }
+              );
+              teamLogins = new Set(members.map((m) => m.login.toLowerCase()));
+            } catch (error) {
+              const state = 'error';
+              const description = `Cannot load @${org}/${teamSlug} members (check ORG_READ_TOKEN and team slug).`;
+              await github.rest.repos.createCommitStatus({
+                owner: org,
+                repo,
+                sha: headSha,
+                state,
+                context: 'team-approvals',
+                description: description.slice(0, 140),
+              });
+              core.setFailed(description);
+              return;
+            }
+
+            const reviews = await github.paginate(
+              github.rest.pulls.listReviews,
+              { owner: org, repo, pull_number: pullNumber, per_page: 100 }
+            );
+
+            // Latest review state per user (GitHub keeps full history; only the newest counts).
+            const latestStateByUser = new Map();
+            for (const review of reviews) {
+              const user = review.user?.login?.toLowerCase();
+              if (!user || !teamLogins.has(user)) continue;
+              if (user === authorLogin) continue;
+
+              if (
+                review.state === 'APPROVED' ||
+                review.state === 'CHANGES_REQUESTED' ||
+                review.state === 'DISMISSED'
+              ) {
+                latestStateByUser.set(user, review.state);
+              }
+            }
+
+            const approvals = [...latestStateByUser.values()].filter(
+              (state) => state === 'APPROVED'
+            ).length;
+
+            const passed = approvals >= requiredApprovals;
+            const state = passed ? 'success' : 'failure';
+            const description = `${approvals}/${requiredApprovals} approvals from @${org}/${teamSlug} (excl. author)`;
+
+            await github.rest.repos.createCommitStatus({
+              owner: org,
+              repo,
+              sha: headSha,
+              state,
+              context: 'team-approvals',
+              description: description.slice(0, 140),
+            });
+
+            if (!passed) {
+              core.setFailed(description);
+            }
